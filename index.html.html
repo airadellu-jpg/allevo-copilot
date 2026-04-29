@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Allevo Sales Copilot</title>
+<style>
+:root{
+  --bg:#000;
+  --sidebar:#050505;
+  --card:#111;
+  --card2:#171717;
+  --line:#2a2a2a;
+  --text:#fff;
+  --muted:#aaa;
+  --pink:#ff3fa4;
+  --yellow:#ffd733;
+  --blue:#29b6ff;
+  --green:#35d07f;
+  --red:#ff5c5c;
+  --orange:#ffa33a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+.app{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+.sidebar{background:var(--sidebar);border-right:1px solid #1c1c1c;padding:20px;position:sticky;top:0;height:100vh}
+.logo{display:flex;gap:12px;align-items:center;margin-bottom:28px}
+.logo-mark{width:40px;height:40px;border-radius:14px;background:var(--pink);display:flex;align-items:center;justify-content:center;font-weight:900}
+.logo strong{display:block}
+.logo span{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.nav a{display:block;text-decoration:none;color:var(--muted);padding:13px 14px;border-radius:14px;margin-bottom:6px;font-weight:800;cursor:pointer}
+.nav a:hover,.nav a.active{background:#171717;color:#fff}
+.main{padding:24px;max-width:1440px;width:100%;margin:0 auto}
+.page{display:none}
+.page.active{display:block}
+.header{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:20px}
+h1{font-size:28px;margin:0}
+.subtitle{color:var(--muted);font-size:14px;margin-top:7px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn,a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:var(--pink);color:#fff;border:0;border-radius:12px;padding:10px 13px;font-weight:900;cursor:pointer;font-size:13px}
+.btn.secondary,a.btn.secondary{background:#1b1b1b;color:#fff;border:1px solid var(--line)}
+.btn.yellow{background:var(--yellow);color:#000}
+.grid-3{display:grid;grid-template-columns:300px 1fr 330px;gap:16px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:16px}
+.card h2{font-size:16px;margin:0 0 12px;color:#fff}
+.card h3{font-size:14px;margin:0 0 8px;color:#fff}
+.small{font-size:13px;color:var(--muted);line-height:1.45}
+.meta{background:#080808;border-radius:14px;padding:12px;margin:8px 0;color:#ddd}
+.badge{display:inline-flex;padding:6px 9px;border-radius:999px;font-size:11px;font-weight:900;margin:2px;background:#222;color:#fff}
+.badge.pink{background:rgba(255,63,164,.15);color:#ff9bd2}
+.badge.yellow{background:rgba(255,215,51,.18);color:var(--yellow)}
+.badge.green{background:rgba(53,208,127,.15);color:#8af0b6}
+.badge.red{background:rgba(255,92,92,.15);color:#ff9c9c}
+.link-card{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#080808;border-radius:14px;padding:12px;margin:9px 0}
+.link-card div b{display:block;font-size:13px}
+.link-card div span{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+.status-dot{width:9px;height:9px;border-radius:50%;background:var(--red);display:inline-block;margin-right:7px}
+.status-dot.on{background:var(--green);box-shadow:0 0 0 6px rgba(53,208,127,.1)}
+.record-box{background:rgba(255,63,164,.08);border:1px solid rgba(255,63,164,.25);border-radius:16px;padding:14px}
+.chat{max-height:520px;overflow:auto;padding-right:4px}
+.msg{background:#080808;border-radius:15px;padding:12px;margin-bottom:10px;border-left:4px solid #333}
+.msg .who{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:900;margin-bottom:6px}
+.msg p{margin:0;color:#eee;line-height:1.45;font-size:14px}
+.cliente{border-left-color:var(--yellow)}.cliente .who{color:var(--yellow)}
+.vendedor{border-left-color:var(--blue)}.vendedor .who{color:var(--blue)}
+.agente{border-left-color:var(--pink);background:rgba(255,63,164,.045)}.agente .who{color:#ff9bd2}
+.suggestion{background:linear-gradient(135deg,rgba(255,63,164,.14),#090909);border-radius:18px;padding:16px}
+.suggestion .title{color:#ff9bd2;text-transform:uppercase;font-size:11px;letter-spacing:.1em;font-weight:900;margin-bottom:9px}
+.suggestion p{font-size:19px;font-weight:900;line-height:1.25;margin:0}
+.metric{background:#080808;border-radius:16px;padding:15px}
+.metric span{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+.metric strong{font-size:26px;color:var(--yellow)}
+.progress{height:9px;background:#272727;border-radius:999px;overflow:hidden;margin-top:10px}
+.bar{height:100%;background:var(--pink)}
+.module{background:#080808;border-radius:15px;padding:14px;margin-bottom:10px}
+.module strong{display:block;margin-bottom:5px}
+.market-list{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.table{width:100%;border-collapse:collapse;background:#080808;border-radius:14px;overflow:hidden}
+.table th,.table td{text-align:left;border-bottom:1px solid #222;padding:12px;font-size:13px}
+.table th{color:var(--yellow);font-size:12px;text-transform:uppercase}
+.call-item{background:#080808;border-radius:15px;padding:14px;margin-bottom:10px;border-left:4px solid var(--red)}
+.call-item.green{border-left-color:var(--green)}
+.quote{background:#080808;border-radius:15px;padding:14px;line-height:1.55;color:#eee;font-size:14px}
+ul{color:var(--muted);line-height:1.55;margin:8px 0 0 18px;padding:0;font-size:13px}
+.feedback-card{background:#080808;border-radius:15px;padding:14px;border-left:4px solid var(--pink);margin-bottom:12px}
+
+.hero-product{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:center}
+.copilot-icon{width:220px;height:220px;margin:0 auto;border-radius:48px;background:linear-gradient(135deg,var(--pink),#8d1eff);position:relative;box-shadow:0 30px 80px rgba(255,63,164,.22)}
+.copilot-icon:before{content:"";position:absolute;left:44px;top:54px;width:132px;height:94px;border-radius:38px;background:#050505;border:4px solid rgba(255,255,255,.18)}
+.copilot-eye{position:absolute;top:88px;width:22px;height:22px;border-radius:50%;background:var(--yellow);box-shadow:0 0 18px rgba(255,215,51,.55)}
+.copilot-eye.left{left:78px}.copilot-eye.right{right:78px}
+.copilot-mouth{position:absolute;left:88px;top:125px;width:44px;height:10px;border-radius:999px;background:#fff}
+.copilot-ant{position:absolute;width:4px;height:36px;background:var(--yellow);top:22px;border-radius:999px}
+.copilot-ant.a{left:78px;transform:rotate(-22deg)}.copilot-ant.b{right:78px;transform:rotate(22deg)}
+.value-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.value-card{background:#080808;border:1px solid var(--line);border-radius:16px;padding:15px}
+.value-card strong{display:block;color:var(--yellow);font-size:22px;margin-bottom:6px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.flow-step{background:#080808;border-radius:15px;padding:14px;border:1px solid var(--line)}
+.flow-step b{color:#ff9bd2}
+@media(max-width:1050px){
+  .app{grid-template-columns:1fr}
+  .sidebar{position:relative;height:auto}
+  .grid-3,.grid-2,.grid-4,.market-list,.hero-product,.value-grid,.flow{grid-template-columns:1fr}
+  .header{flex-direction:column}
+}
+
+.calc-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.calc-row label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+.calc-row input,.calc-row select{width:100%;background:#080808;color:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}
+.calc-result{background:#080808;border-radius:15px;padding:14px;margin-top:12px}
+.calc-result strong{color:var(--yellow);font-size:22px}
+.mastery-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+
+.hero-product{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:center}
+.copilot-icon{width:220px;height:220px;margin:0 auto;border-radius:48px;background:linear-gradient(135deg,var(--pink),#8d1eff);position:relative;box-shadow:0 30px 80px rgba(255,63,164,.22)}
+.copilot-icon:before{content:"";position:absolute;left:44px;top:54px;width:132px;height:94px;border-radius:38px;background:#050505;border:4px solid rgba(255,255,255,.18)}
+.copilot-eye{position:absolute;top:88px;width:22px;height:22px;border-radius:50%;background:var(--yellow);box-shadow:0 0 18px rgba(255,215,51,.55)}
+.copilot-eye.left{left:78px}.copilot-eye.right{right:78px}
+.copilot-mouth{position:absolute;left:88px;top:125px;width:44px;height:10px;border-radius:999px;background:#fff}
+.copilot-ant{position:absolute;width:4px;height:36px;background:var(--yellow);top:22px;border-radius:999px}
+.copilot-ant.a{left:78px;transform:rotate(-22deg)}.copilot-ant.b{right:78px;transform:rotate(22deg)}
+.value-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.value-card{background:#080808;border:1px solid var(--line);border-radius:16px;padding:15px}
+.value-card strong{display:block;color:var(--yellow);font-size:22px;margin-bottom:6px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.flow-step{background:#080808;border-radius:15px;padding:14px;border:1px solid var(--line)}
+.flow-step b{color:#ff9bd2}
+@media(max-width:1050px){.calc-row,.mastery-grid{grid-template-columns:1fr}}
+
+.conversion-chart{background:#080808;border-radius:16px;padding:18px;margin-top:14px}
+.chart-area{display:flex;align-items:flex-end;gap:18px;height:260px;border-left:1px solid #333;border-bottom:1px solid #333;padding:14px 10px 0 10px}
+.chart-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.chart-bar{width:100%;max-width:72px;border-radius:12px 12px 0 0;background:linear-gradient(180deg,#ff3fa4,#9b1cff);display:flex;align-items:flex-start;justify-content:center;padding-top:8px;font-size:12px;font-weight:900;color:#fff}
+.chart-bar.current{background:linear-gradient(180deg,#ff5c5c,#8b1a1a)}
+.chart-bar.goal{background:linear-gradient(180deg,#ffd733,#b8860b);color:#000}
+.chart-label{font-size:12px;color:#aaa;margin-top:9px;text-align:center}
+.kpi-note{background:#080808;border-radius:16px;padding:14px;border-left:4px solid #ffd733;margin-top:14px}
+
+
+.presentation-hero{
+  display:grid;
+  grid-template-columns:1.15fr .85fr;
+  gap:18px;
+  align-items:stretch;
+}
+.presentation-card{
+  background:linear-gradient(135deg,rgba(255,63,164,.16),#090909);
+  border:1px solid rgba(255,63,164,.35);
+  border-radius:22px;
+  padding:22px;
+}
+.presentation-title{
+  font-size:38px;
+  line-height:1;
+  margin:0 0 12px;
+  letter-spacing:-.04em;
+}
+.presentation-pill{
+  display:inline-flex;
+  padding:7px 10px;
+  border-radius:999px;
+  background:rgba(255,215,51,.16);
+  color:#ffd733;
+  font-size:12px;
+  font-weight:900;
+  margin:0 6px 8px 0;
+}
+.copilot-mark{
+  width:190px;
+  height:190px;
+  border-radius:46px;
+  margin:18px auto;
+  background:linear-gradient(135deg,#ff3fa4,#5c1cff);
+  position:relative;
+  box-shadow:0 24px 70px rgba(255,63,164,.25);
+}
+.copilot-mark:before{
+  content:"";
+  position:absolute;
+  left:38px;
+  top:50px;
+  width:114px;
+  height:82px;
+  border-radius:34px;
+  background:#050505;
+  border:3px solid rgba(255,255,255,.18);
+}
+.copilot-eye{
+  position:absolute;
+  top:82px;
+  width:19px;
+  height:19px;
+  border-radius:50%;
+  background:#ffd733;
+}
+.copilot-eye.left{left:68px}
+.copilot-eye.right{right:68px}
+.copilot-mouth{
+  position:absolute;
+  left:78px;
+  top:116px;
+  width:34px;
+  height:8px;
+  border-radius:999px;
+  background:#fff;
+}
+.presentation-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:14px;
+  margin-top:16px;
+}
+.presentation-mini{
+  background:#080808;
+  border:1px solid #242424;
+  border-radius:18px;
+  padding:16px;
+}
+.presentation-mini strong{
+  display:block;
+  font-size:24px;
+  color:#ffd733;
+  margin-bottom:6px;
+}
+.presentation-flow{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+}
+.presentation-step{
+  background:#080808;
+  border:1px solid #242424;
+  border-radius:16px;
+  padding:14px;
+}
+.presentation-step b{color:#ff9bd2}
+.revenue-highlight{
+  background:linear-gradient(135deg,rgba(255,215,51,.18),rgba(255,63,164,.09));
+  border-left:4px solid #ffd733;
+}
+@media(max-width:1050px){
+  .presentation-hero,.presentation-grid,.presentation-flow{grid-template-columns:1fr}
+  .presentation-title{font-size:30px}
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">A</div>
+      <div><strong>Allevo Copilot</strong><span>Painel do vendedor</span></div>
+    </div>
+
+    <nav class="nav">
+      <a class="active" data-page="produto">🚀 Apresentação Allevo Copilot</a>
+      <a data-page="atendimento">🎙 Atendimento ao vivo</a>
+      <a data-page="ementas">📚 Ementas</a>
+      <a data-page="pagamentos">💳 Links de pagamento</a>
+      <a data-page="finalizados">📝 Atendimentos finalizados</a>
+      <a data-page="performance">📈 Performance Comercial</a>
+      <a data-page="conversao">📊 Impacto / Conversão</a>
+    </nav>
+
+    <div class="card" style="margin-top:22px">
+      <h2>Status</h2>
+      <div class="small"><span class="status-dot on"></span>Google Meet padrão</div>
+      <div class="small" style="margin-top:8px"><span id="globalRec" class="status-dot"></span>Captura não iniciada</div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- Apresentação Allevo Copilot -->
+    <section id="produto" class="page active">
+
+      <div class="header">
+        <div>
+          <h1>Apresentação Allevo Copilot</h1>
+          <div class="subtitle">Visão executiva do produto, impacto em receita, funcionamento ao vivo e diferenciais para a banca.</div>
+        </div>
+        <div class="actions">
+          <button class="btn" onclick="document.querySelector('[data-page=atendimento]').click()">Ver painel ao vivo</button>
+          <button class="btn secondary" onclick="document.querySelector('[data-page=conversao]').click()">Ver impacto / conversão</button>
+        </div>
+      </div>
+
+      <div class="presentation-hero">
+        <div class="presentation-card">
+          <span class="presentation-pill">Produto que impacta receita</span>
+          <span class="presentation-pill">IA ao vivo</span>
+          <span class="presentation-pill">Fechamento em tempo real</span>
+          <h2 class="presentation-title">Allevo Sales Copilot</h2>
+          <div class="quote">
+            O Allevo Sales Copilot é um copiloto de vendas em tempo real que acompanha calls ao vivo, faz análise simultânea da conversa e orienta o vendedor durante o atendimento com falas estratégicas, perguntas de condução e alertas de fechamento.
+            <br><br>
+            O vendedor não precisa sair do painel: nele ficam as sugestões da IA, ementas dos cursos, inteligência de mercado, links de pagamento e análise pós-call.
+          </div>
+        </div>
+
+        <div class="card" style="text-align:center">
+          <div class="copilot-mark">
+            <div class="copilot-eye left"></div>
+            <div class="copilot-eye right"></div>
+            <div class="copilot-mouth"></div>
+          </div>
+          <h2>Copiloto invisível para o lead</h2>
+          <div class="small">A IA não substitui o vendedor. Ela atua como apoio privado para aumentar segurança, repertório e assertividade durante a call.</div>
+        </div>
+      </div>
+
+      <div class="presentation-grid">
+        <div class="presentation-mini">
+          <strong>5</strong>
+          <b>vendas em 4 meses</b>
+          <div class="small">Cenário atual com 3 vendedores e conversão quase inexistente.</div>
+        </div>
+        <div class="presentation-mini">
+          <strong>+150%</strong>
+          <b>potencial da call</b>
+          <div class="small">Atendimentos ao vivo aumentam significativamente a chance de fechamento frente ao WhatsApp.</div>
+        </div>
+        <div class="presentation-mini">
+          <strong>R$ 52,5k+</strong>
+          <b>cenário conservador</b>
+          <div class="small">Com 5% de conversão, o potencial já supera muito o cenário atual.</div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:16px">
+        <div class="card">
+          <h2>Problema real da operação</h2>
+          <ul>
+            <li>Vendedores inseguros e com medo de calls.</li>
+            <li>Uso excessivo de WhatsApp, reduzindo conversão.</li>
+            <li>Falta de repertório para leads com mais autoridade.</li>
+            <li>Dificuldade em conduzir objeções e fechamento.</li>
+            <li>Modelo antigo dependia de lives com professores, onde o lead já saía pronto para comprar.</li>
+          </ul>
+        </div>
+
+        <div class="card revenue-highlight">
+          <h2>Por que impacta receita?</h2>
+          <div class="quote">
+            Antes, o vendedor atuava muito mais como “tirador de pedido”. Hoje, precisa conduzir a venda do zero. O Copilot entra justamente nesse gargalo: aumenta a confiança do vendedor, melhora a condução da call e ajuda a transformar reuniões em vendas.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Como funciona na prática</h2>
+        <div class="presentation-flow">
+          <div class="presentation-step"><b>1. Conecta</b><div class="small">Vendedor abre o painel e inicia a reunião pelo Google Meet.</div></div>
+          <div class="presentation-step"><b>2. Analisa ao vivo</b><div class="small">IA escuta e transcreve a conversa em tempo real.</div></div>
+          <div class="presentation-step"><b>3. Orienta</b><div class="small">Sugere falas, perguntas, alertas e fechamento no momento certo.</div></div>
+          <div class="presentation-step"><b>4. Desenvolve</b><div class="small">Após a call, gera resumo, feedback e técnicas que o vendedor deve treinar.</div></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Formação de vendedores especialistas</h2>
+          <div class="quote">
+            A Allevo vende a promessa de que o aluno aprende com quem faz, não só teoria. O Sales Copilot aplica essa mesma lógica internamente: o vendedor aprende enquanto vende, pratica técnicas em situações reais e recebe feedback diário da IA.
+          </div>
+          <ul>
+            <li>Direciona o vendedor a treinar técnicas específicas.</li>
+            <li>Aponta quando faltou explorar objeção de valor.</li>
+            <li>Identifica quando houve fechamento fraco.</li>
+            <li>Ajuda a construir segurança para conversar de igual para igual.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2>Validação de mercado</h2>
+          <div class="quote">
+            Copilotos em tempo real já vêm sendo usados em grandes operações de atendimento, como o caso da TIM com o TAIS Real Time, que assistiu milhões de chamadas e gerou ganhos de eficiência. Em vendas, o potencial é ainda maior porque o impacto final não é apenas eficiência: é conversão e receita.
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Piloto mensurável</h2>
+          <ul>
+            <li>3 vendedores usando o Copilot.</li>
+            <li>5 reuniões por vendedor por dia.</li>
+            <li>Período de 4 a 6 semanas.</li>
+            <li>Métrica principal: taxa de conversão por reunião.</li>
+            <li>Baseline: 5 vendas entre janeiro e abril.</li>
+            <li>Meta: 10% a 20% de conversão.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2>Risco regulatório</h2>
+          <ul>
+            <li>Leads provenientes de inbound.</li>
+            <li>Sem gravação de chamadas.</li>
+            <li>Apenas transcrição para métricas e estratégia.</li>
+            <li>Uso validado com jurídico interno.</li>
+            <li>Fluxo alinhado à LGPD.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card revenue-highlight">
+        <h2>Conclusão para a banca</h2>
+        <div class="quote">
+          O Allevo Sales Copilot não é apenas uma ferramenta de apoio. É um produto com impacto direto no faturamento, que transforma vendedores inseguros em vendedores guiados, assertivos e em evolução contínua — atuando exatamente no momento em que a venda acontece.
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Atendimento ao vivo -->
+    <section id="atendimento" class="page">
+      <div class="header">
+        <div>
+          <h1>Atendimento ao vivo</h1>
+          <div class="subtitle">Projeto principal: copiloto em tempo real, fala sugerida, links comerciais e gravação da reunião.</div>
+        </div>
+        <div class="actions">
+          <a class="btn secondary" href="https://meet.google.com/" target="_blank">Abrir Google Meet</a>
+          <button class="btn" onclick="startRecording()">Ativar captura</button>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div>
+          <div class="card">
+            <h2>Lead atual</h2>
+            <div class="meta"><b>Nome:</b> Ricardo</div>
+            <div class="meta"><b>Perfil:</b> contador, 36 anos, pai de 2 filhos</div>
+            <div class="meta"><b>Dor:</b> 3h30 por dia no trânsito + carreira travada</div>
+            <span class="badge yellow">Cientista de Dados</span>
+            <span class="badge pink">Transição de carreira</span>
+          </div>
+
+          <div class="card">
+            <h2>Gravação e captura</h2>
+            <div class="record-box">
+              <div><span id="recDot" class="status-dot"></span><b id="recText">Captura não iniciada</b></div>
+              <div class="small" style="margin-top:8px">Selecione a aba do Google Meet e marque “compartilhar áudio”.</div>
+              <div class="actions" style="margin-top:12px">
+                <button class="btn secondary" onclick="startRecording()">Selecionar aba</button>
+                <button class="btn secondary" onclick="testAudio()">Testar áudio</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Conversa ao vivo</h2>
+          <div class="chat">
+            <div class="msg cliente"><div class="who">Cliente</div><p>“Eu queria mudar pra dados, mas não sei nada da área e achei o curso caro.”</p></div>
+            <div class="msg agente"><div class="who">Agente IA</div><p><b>Sugestão:</b> “Perfeito você avaliar isso. O que pesa mais agora: o valor, a metodologia ou o medo de não conseguir retorno na carreira?”</p></div>
+            <div class="msg vendedor"><div class="who">Vendedor</div><p>“Entendi. O curso tem uma trilha bem completa e você vai aprender várias ferramentas.”</p></div>
+            <div class="msg agente"><div class="who">Agente IA - alerta</div><p><b>Diagnóstico da call:</b> você explicou demais antes de descobrir a objeção real.</p></div>
+            <div class="msg cliente"><div class="who">Cliente</div><p>“Tá, mas eu realmente não sei se consigo pagar agora.”</p></div>
+            <div class="msg agente"><div class="who">Agente IA</div><p><b>Fale agora:</b> “Quando você fala pagar agora, é porque o valor não cabe no orçamento ou porque você ainda não enxergou segurança suficiente pra investir?”</p></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2>Melhor sugestão agora</h2>
+            <div class="suggestion">
+              <div class="title">Fala pronta</div>
+              <p>“Ricardo, antes de falar de preço: o que te faria sentir que essa decisão é segura para você e sua família?”</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Termômetro</h2>
+            <div class="grid-2">
+              <div class="metric"><span>Temperatura</span><strong>Morno</strong><div class="progress"><div class="bar" style="width:54%"></div></div></div>
+              <div class="metric"><span>Risco</span><strong>Alto</strong><div class="progress"><div class="bar" style="width:78%;background:var(--red)"></div></div></div>
+            </div>
+            <div class="small" style="margin-top:10px">Alerta: vendedor está esfriando o lead ao explicar demais.</div>
+          </div>
+
+
+          <div class="card">
+            <h2>Inteligência de Mercado</h2>
+            <div class="grid-2">
+              <div class="metric"><span>Vagas analisadas</span><strong>2.340</strong></div>
+              <div class="metric"><span>Salário médio</span><strong>R$ 6.800</strong></div>
+            </div>
+            <div class="small" style="margin-top:10px"><b>Skills mais pedidas:</b> SQL, Python, Power BI, estatística e storytelling com dados.</div>
+            <div class="small" style="margin-top:6px"><b>Fala sugerida:</b> “Hoje o mercado pede exatamente a base que você desenvolve na trilha: SQL, Python e projetos práticos.”</div>
+          </div>
+
+          <div class="card">
+            <h2>Ementa rápida</h2>
+            <div class="small">Excel → SQL → Python → Estatística → Machine Learning → Cloud/IA → Projetos reais.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ementas -->
+    <section id="ementas" class="page">
+      <div class="header">
+        <div>
+          <h1>Ementas</h1>
+          <div class="subtitle">Base de consulta do vendedor e base de conhecimento para a IA responder corretamente.</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Cientista de Dados</h2>
+          <div class="actions" style="margin-bottom:12px">
+            <a class="btn secondary" href="sandbox:/mnt/data/Ementa curso- Cientista de dados - Allevo Tech.pdf" target="_blank">Baixar ementa</a>
+            <a class="btn secondary" href="/cdn-cgi/l/email-protection#013e7274636b6462753c446c646f75602433314268646f756872756024333165642433314560656e722433312c243331406d6d64776e27636e65783c4e6dc2a02d243331726466746424333160243331646c646f7560243331656e243331627473726e24333165642433314268646f756872756024333165642433314560656e722433316560243331406d6d64776e2f" target="_blank">Enviar para lead</a>
+          </div>
+          <div class="module"><strong>Iniciante</strong><span class="small">Introdução à análise de dados, Excel, SQL e projeto prático.</span></div>
+          <div class="module"><strong>Intermediário</strong><span class="small">Python, NumPy, Pandas, Matplotlib e estatística com Python.</span></div>
+          <div class="module"><strong>Especialista</strong><span class="small">Data cleaning, machine learning, classificação, regressão, clusterização, cloud e IA.</span></div>
+          <div class="module"><strong>Carreira</strong><span class="small">Mentorias, entrevistas, metas, milestones e projetos reais.</span></div>
+        </div>
+        <div class="card">
+          <h2>Engenheiro de Software</h2>
+          <div class="actions" style="margin-bottom:12px">
+            <a class="btn secondary" href="sandbox:/mnt/data/Ementa curso- Engenheiro de Software - Allevo Tech .pdf" target="_blank">Baixar ementa</a>
+            <a class="btn secondary" href="/cdn-cgi/l/email-protection#a897dbddcac2cdcbdc95edc5cdc6dcc98d9a98edc6cfcdc6c0cdc1dac78d9a98cccd8d9a98fbc7cedcdfc9dacd8d9a98858d9a98e9c4c4cddec78ecac7ccd195e7c46b09848d9a98dbcdcfddcd8d9a98c98d9a98cdc5cdc6dcc98d9a98ccc78d9a98cbdddadbc78d9a98cccd8d9a98edc6cfcdc6c0cdc1dac78d9a98cccd8d9a98fbc7cedcdfc9dacd8d9a98ccc98d9a98e9c4c4cddec786" target="_blank">Enviar para lead</a>
+          </div>
+          <div class="module"><strong>Iniciante</strong><span class="small">Web, HTML, CSS, JavaScript, React e projeto prático.</span></div>
+          <div class="module"><strong>Intermediário</strong><span class="small">TypeScript, Node.js, APIs, banco de dados, testes e DevOps.</span></div>
+          <div class="module"><strong>Especialista</strong><span class="small">Banco de dados, NestJS, Next.js, arquitetura e projeto avançado.</span></div>
+          <div class="module"><strong>Carreira</strong><span class="small">Soft skills, entrevistas, portfólio e posicionamento profissional.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pagamentos -->
+    <section id="pagamentos" class="page">
+      <div class="header">
+        <div>
+          <h1>Links de pagamento</h1>
+          <div class="subtitle">Escolha o produto e envie o link correto conforme o momento da venda.</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Trilha de Dados</h2>
+          <div class="link-card"><div><b>Cientista de Dados</b><span>R$ 4.997,00</span></div><a class="btn secondary" href="#">Abrir</a></div>
+          <div class="link-card"><div><b>Analista de Dados</b><span>R$ 3.997,00</span></div><a class="btn secondary" href="#">Abrir</a></div>
+          <div class="link-card"><div><b>Analista de BI</b><span>R$ 2.997,00</span></div><a class="btn secondary" href="#">Abrir</a></div>
+        </div>
+
+        <div class="card">
+          <h2>Trilha de Software</h2>
+          <div class="link-card"><div><b>Engenheiro de Software</b><span>R$ 4.997,00</span></div><a class="btn secondary" href="#">Abrir</a></div>
+          <div class="link-card"><div><b>Dev Back-end</b><span>R$ 3.997,00</span></div><a class="btn secondary" href="#">Abrir</a></div>
+          <div class="link-card"><div><b>Dev Front-end</b><span>R$ 2.997,00</span></div><a class="btn secondary" href="#">Abrir</a></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Finalizados -->
+    <section id="finalizados" class="page">
+      <div class="header">
+        <div>
+          <h1>Atendimentos finalizados</h1>
+          <div class="subtitle">Histórico das calls, resumo automático e análise do que aconteceu.</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Lista de atendimentos</h2>
+          <div class="call-item"><b>Ricardo - Contador</b><div class="small">Venda escapou • Objeção: preço/segurança</div><span class="badge red">Perdida</span></div>
+          <div class="call-item green"><b>Marina - Aux. Administrativo</b><div class="small">Venda ganha • Objeção de tempo contornada</div><span class="badge green">Ganha</span></div>
+          <div class="call-item"><b>João - Bancário</b><div class="small">Sem próximo passo definido</div><span class="badge red">Risco</span></div>
+        </div>
+        <div class="card">
+          <h2>Resumo estruturado da venda</h2>
+          <div class="quote">
+            Ricardo demonstrou desejo real de mudar de carreira, mas estava inseguro por ser pai de dois filhos e ter medo de comprometer o orçamento. O vendedor explicou a ementa por tempo demais, não investigou a objeção real e o lead encerrou dizendo que conversaria com a esposa.
+          </div>
+          <div class="grid-2" style="margin-top:16px">
+            <div class="card"><h3>Diagnóstico da call</h3><ul><li>Não perguntou se o problema era valor ou segurança.</li><li>Não conectou trânsito + filhos com urgência.</li><li>Não avançou para compromisso.</li></ul></div>
+            <div class="card"><h3>Correção recomendada</h3><div class="quote">“O valor pesa pelo orçamento ou porque você ainda não enxergou segurança de retorno?”</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Performance -->
+    <section id="performance" class="page">
+      <div class="header">
+        <div>
+          <h1>Performance Comercial</h1>
+          <div class="subtitle">Indicadores do vendedor, evolução, pontos dominados, pontos de melhoria e calculadora de apoio ao atendimento.</div>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="metric"><span>Reuniões realizadas</span><strong>42</strong></div>
+        <div class="metric"><span>Vendas fechadas</span><strong>14</strong></div>
+        <div class="metric"><span>Taxa de conversão</span><strong>33,3%</strong></div>
+        <div class="metric"><span>Comissão acumulada</span><strong>R$ 8.750</strong></div>
+      </div>
+
+      <div class="grid-2" style="margin-top:16px">
+        <div class="card">
+          <h2>Meta do mês</h2>
+          <div class="small"><b>Meta:</b> 20 vendas</div>
+          <div class="small"><b>Fechadas:</b> 14 vendas</div>
+          <div class="small"><b>Faltam:</b> 6 vendas para bater a meta</div>
+          <div class="progress"><div class="bar" style="width:70%"></div></div>
+          <div class="small" style="margin-top:8px">70% da meta atingida</div>
+        </div>
+
+        <div class="card">
+          <h2>Calculadora de atendimento</h2>
+          <div class="calc-row">
+            <div>
+              <label>Produto</label>
+              <select id="produto" onchange="calc()">
+                <option value="4997">Cientista de Dados - R$ 4.997</option>
+                <option value="3997">Analista de Dados - R$ 3.997</option>
+                <option value="2997">Analista de BI - R$ 2.997</option>
+                <option value="4997">Engenheiro de Software - R$ 4.997</option>
+                <option value="3997">Dev Back-end - R$ 3.997</option>
+                <option value="2997">Dev Front-end - R$ 2.997</option>
+              </select>
+            </div>
+            <div>
+              <label>Parcelas</label>
+              <input id="parcelas" type="number" value="12" min="1" max="24" oninput="calc()">
+            </div>
+          </div>
+          <div class="calc-row">
+            <div>
+              <label>Comissão estimada (%)</label>
+              <input id="comissao" type="number" value="10" min="0" max="100" oninput="calc()">
+            </div>
+            <div>
+              <label>Desconto (%)</label>
+              <input id="desconto" type="number" value="0" min="0" max="100" oninput="calc()">
+            </div>
+          </div>
+          <button class="btn" onclick="calc()">Calcular</button>
+          <div class="calc-result">
+            <div class="small">Valor final</div>
+            <strong id="valorFinal">R$ 4.997,00</strong>
+            <div class="small" id="parcelado">12x de R$ 416,42</div>
+            <div class="small" id="comissaoCalc">Comissão estimada: R$ 499,70</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Insights de Performance</h2>
+        <div class="quote">
+          <b>Resumo:</b> Você tem boa condução inicial, cria conexão com facilidade e explica o produto com clareza. O maior ponto de evolução está na condução de objeções e no timing de fechamento.
+        </div>
+
+        <div class="mastery-grid">
+          <div class="card" style="border-left:4px solid var(--green)">
+            <h2>O que você domina</h2>
+            <ul>
+              <li>Criação de rapport no início da conversa.</li>
+              <li>Explicação clara da trilha e da proposta do curso.</li>
+              <li>Boa escuta quando o lead fala sobre rotina e carreira.</li>
+              <li>Consegue gerar confiança quando fala sobre metodologia.</li>
+            </ul>
+          </div>
+
+          <div class="card" style="border-left:4px solid var(--orange)">
+            <h2>O que precisa melhorar</h2>
+            <ul>
+              <li>Investigar melhor a objeção antes de responder.</li>
+              <li>Evitar explicar demais quando o lead já demonstrou interesse.</li>
+              <li>Usar dados de mercado no momento em que o lead pergunta sobre retorno.</li>
+              <li>Avançar para fechamento quando o lead pede preço ou formas de pagamento.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px;border-left:4px solid var(--pink)">
+          <h2>Próxima ação recomendada</h2>
+          <div class="quote">
+            Na próxima call, quando o lead disser “achei caro”, responda com pergunta diagnóstica: 
+            “Esse valor pesa mais pelo orçamento, pela metodologia ou porque você ainda não enxergou segurança de retorno?”
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- Impacto / Conversão -->
+    <section id="conversao" class="page">
+      <div class="header">
+        <div>
+          <h1>Impacto / Conversão</h1>
+          <div class="subtitle">Aba criada para mostrar, de forma visual, o ganho esperado do piloto em 4–6 semanas.</div>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="metric"><span>Baseline atual</span><strong>~0%</strong></div>
+        <div class="metric"><span>Meta conservadora</span><strong>10%</strong></div>
+        <div class="metric"><span>Meta ideal</span><strong>20%</strong></div>
+        <div class="metric"><span>Período do piloto</span><strong>6 sem.</strong></div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h2>Gráfico de evolução esperada da conversão</h2>
+        <div class="conversion-chart">
+          <div class="chart-area">
+            <div class="chart-col">
+              <div class="chart-bar current" style="height:8%">0%</div>
+              <div class="chart-label">Atual<br>Jan–Abr</div>
+            </div>
+            <div class="chart-col">
+              <div class="chart-bar" style="height:28%">5%</div>
+              <div class="chart-label">Semana 2</div>
+            </div>
+            <div class="chart-col">
+              <div class="chart-bar" style="height:52%">10%</div>
+              <div class="chart-label">Semana 4</div>
+            </div>
+            <div class="chart-col">
+              <div class="chart-bar goal" style="height:90%">20%</div>
+              <div class="chart-label">Semana 6<br>meta ideal</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-note">
+          <b>Métrica-alvo única:</b> taxa de conversão por reunião.<br>
+          <span class="small">Baseline: conversão praticamente inexistente entre janeiro e abril, com apenas 5 vendas totais no período. Meta do piloto: atingir entre 10% e 20% de conversão em reuniões conduzidas com o Copiloto.</span>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:16px">
+        <div class="card">
+          <h2>Cenário operacional do piloto</h2>
+          <ul>
+            <li>3 vendedores usando o Copiloto.</li>
+            <li>5 reuniões por vendedor por dia.</li>
+            <li>15 reuniões por dia no total.</li>
+            <li>Aproximadamente 300 reuniões/mês.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>Impacto financeiro estimado</h2>
+          <div class="quote">
+            Com ticket médio estimado de R$ 3.500, uma conversão conservadora de 5% já poderia gerar cerca de 15 vendas/mês, ou aproximadamente R$ 52.500/mês. Em um cenário ideal de 20%, o potencial chega a 60 vendas/mês, ou cerca de R$ 210.000/mês.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+const navLinks = document.querySelectorAll('.nav a');
+const pages = document.querySelectorAll('.page');
+
+navLinks.forEach(link => {
+  link.addEventListener('click', () => {
+    navLinks.forEach(l => l.classList.remove('active'));
+    pages.forEach(p => p.classList.remove('active'));
+    link.classList.add('active');
+    document.getElementById(link.dataset.page).classList.add('active');
+  });
+});
+
+
+function money(v){
+  return v.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+}
+function calc(){
+  const produto = Number(document.getElementById('produto')?.value || 0);
+  const parcelas = Number(document.getElementById('parcelas')?.value || 1);
+  const comissao = Number(document.getElementById('comissao')?.value || 0);
+  const desconto = Number(document.getElementById('desconto')?.value || 0);
+  const valorFinal = produto * (1 - desconto/100);
+  const parcela = valorFinal / Math.max(parcelas,1);
+  const comissaoValor = valorFinal * comissao/100;
+  const vf = document.getElementById('valorFinal');
+  const par = document.getElementById('parcelado');
+  const com = document.getElementById('comissaoCalc');
+  if(vf) vf.textContent = money(valorFinal);
+  if(par) par.textContent = parcelas + 'x de ' + money(parcela);
+  if(com) com.textContent = 'Comissão estimada: ' + money(comissaoValor);
+}
+
+function startRecording(){
+  document.getElementById('recDot')?.classList.add('on');
+  document.getElementById('globalRec')?.classList.add('on');
+  const recText = document.getElementById('recText');
+  if(recText) recText.textContent = 'Captura ativa - Google Meet conectado';
+}
+
+function testAudio(){
+  startRecording();
+  alert('Áudio detectado com boa qualidade.');
+}
+calc();
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"74538757163341aea960e686a68fc5af","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
